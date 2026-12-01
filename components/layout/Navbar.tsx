@@ -23,12 +23,15 @@ import {
   Dices,
   Gift,
   Mountain,
+  Snowflake,
 } from "lucide-react";
 import { useState } from "react";
 
 type NavLink = {
   href: string;
   label: string;
+  /** Etiqueta curta per a la barra d'escriptori, on l'espai és just. */
+  shortLabel?: string;
   icon: typeof LayoutDashboard;
   activePrefixes?: string[];
 };
@@ -70,6 +73,13 @@ const mainLinks: NavLink[] = [
     label: "Cims",
     icon: Mountain,
     activePrefixes: ["/cims"],
+  },
+  {
+    href: "/amic-invisible",
+    label: "Amic invisible",
+    shortLabel: "Amic",
+    icon: Snowflake,
+    activePrefixes: ["/amic-invisible"],
   },
 ];
 
@@ -193,6 +203,7 @@ export function Navbar({ playerName, playerId }: { playerName?: string | null; p
               <Link
                 key={link.href}
                 href={link.href}
+                title={link.label}
                 className={cn(
                   "flex items-center gap-1.5 px-3 py-2 rounded-medieval font-cinzel text-sm transition-colors",
                   active
@@ -201,7 +212,7 @@ export function Navbar({ playerName, playerId }: { playerName?: string | null; p
                 )}
               >
                 <Icon size={15} />
-                {link.label}
+                {link.shortLabel ?? link.label}
               </Link>
             );
           })}

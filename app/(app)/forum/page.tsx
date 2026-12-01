@@ -6,7 +6,9 @@ import { ActivityFeed } from "@/components/forum/ActivityFeed";
 import { PointsLeaderboard } from "@/components/forum/PointsLeaderboard";
 import { ForumPosts } from "@/components/forum/ForumPosts";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
-import { MessageSquare, Coins, ScrollText } from "lucide-react";
+import { MessageSquare, Coins, ScrollText, Snowflake } from "lucide-react";
+import Link from "next/link";
+import { SECRET_SANTA_BUDGET, SECRET_SANTA_EDITION } from "@/lib/secret-santa";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,22 @@ export default async function ForumPage() {
       <p className="page-subtitle">
         Tot el que passa a la colla, en un sol lloc.
       </p>
+
+      <Link
+        href="/amic-invisible"
+        className="mb-5 flex items-center gap-4 rounded-medieval border-2 border-medieval-gold bg-gradient-to-r from-medieval-burgundy to-medieval-brown px-5 py-4 shadow-medieval transition-transform hover:-translate-y-0.5"
+      >
+        <span className="text-3xl" aria-hidden>🎁</span>
+        <span className="flex-1">
+          <span className="block font-cinzel font-bold text-parchment">
+            Amic invisible {SECRET_SANTA_EDITION}
+          </span>
+          <span className="block font-garamond text-sm text-parchment/75">
+            Descobreix a qui has de fer un regal · {SECRET_SANTA_BUDGET} aprox.
+          </span>
+        </span>
+        <Snowflake size={22} className="text-medieval-gold shrink-0" />
+      </Link>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* Main column */}

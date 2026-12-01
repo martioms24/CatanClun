@@ -97,3 +97,94 @@ html {
   pointer-events: none;
   border-radius: inherit;
 }
+
+/* ============================================================
+   Amic invisible
+   ============================================================ */
+@keyframes ss-snow {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translateY(520px) rotate(240deg); opacity: 0; }
+}
+.ss-snow { animation: ss-snow linear infinite; }
+
+@keyframes ss-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+.ss-bob { animation: ss-bob 2.4s ease-in-out infinite; }
+
+@keyframes ss-shake {
+  0%, 100% { transform: rotate(0) scale(1); }
+  10% { transform: rotate(-6deg) scale(1.02); }
+  20% { transform: rotate(6deg); }
+  30% { transform: rotate(-9deg) scale(1.04); }
+  40% { transform: rotate(9deg); }
+  50% { transform: rotate(-12deg) scale(1.06); }
+  60% { transform: rotate(12deg); }
+  70% { transform: rotate(-14deg) scale(1.08); }
+  80% { transform: rotate(14deg); }
+  90% { transform: rotate(-6deg) scale(1.1); }
+}
+.ss-shake { animation: ss-shake 1.1s ease-in-out; }
+
+@keyframes ss-lid-off {
+  0%   { transform: translate(-50%, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(40%, -170px) rotate(38deg); opacity: 0; }
+}
+.ss-lid-off { animation: ss-lid-off 0.7s cubic-bezier(.2,.7,.3,1) forwards; }
+
+@keyframes ss-rays {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  30%  { opacity: 1; }
+  100% { opacity: 0.85; transform: translate(-50%, -50%) scale(1) rotate(180deg); }
+}
+.ss-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(212,175,55,0.45) 0deg 8deg, transparent 8deg 24deg);
+  border-radius: 9999px;
+  -webkit-mask-image: radial-gradient(circle, black 20%, transparent 70%);
+          mask-image: radial-gradient(circle, black 20%, transparent 70%);
+  animation: ss-rays 6s linear forwards;
+}
+
+@keyframes ss-roll {
+  0%   { transform: translateY(-60%) scaleY(0.6); opacity: 0; filter: blur(3px); }
+  100% { transform: translateY(0) scaleY(1); opacity: 1; filter: blur(0); }
+}
+.ss-roll { animation: ss-roll 0.12s ease-out; display: inline-block; }
+
+@keyframes ss-name-pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  60%  { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.ss-name-pop { animation: ss-name-pop 0.6s cubic-bezier(.2,1.4,.4,1); display: inline-block; }
+
+@keyframes ss-confetti {
+  0%   { transform: translate(0, 0) rotate(0); opacity: 1; }
+  70%  { opacity: 1; }
+  100% { transform: translate(var(--x), calc(var(--y) + 180px)) rotate(var(--r)); opacity: 0; }
+}
+.ss-confetti { animation: ss-confetti 1.8s cubic-bezier(.15,.6,.4,1) forwards; }
+
+@keyframes ss-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ss-fade-in { animation: ss-fade-in 0.6s ease-out 0.4s both; }
+
+@keyframes ss-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212,175,55,0.6); }
+  50%      { box-shadow: 0 0 0 10px rgba(212,175,55,0); }
+}
+.ss-glow { animation: ss-glow 1.8s ease-in-out infinite; }
+
+@keyframes ss-modal-in {
+  from { opacity: 0; transform: scale(0.92) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.ss-modal-in { animation: ss-modal-in 0.35s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-snow, .ss-bob, .ss-glow, .ss-rays { animation: none; }
+}
