@@ -46,9 +46,10 @@ CREATE TABLE IF NOT EXISTS premis_votes (
   voter_id     UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
   candidate_id UUID NOT NULL REFERENCES players(id) ON DELETE CASCADE,
   PRIMARY KEY (year, question_id, voter_id),
-  FOREIGN KEY (year, question_id) REFERENCES premis_questions(year, id) ON DELETE CASCADE,
-  CHECK (voter_id <> candidate_id)
+  FOREIGN KEY (year, question_id) REFERENCES premis_questions(year, id) ON DELETE CASCADE
 );
+-- La primera versió no deixava votar-se a un mateix; ara sí.
+ALTER TABLE premis_votes DROP CONSTRAINT IF EXISTS premis_votes_check;
 
 -- Per què l'has votat (opcional).
 ALTER TABLE premis_votes ADD COLUMN IF NOT EXISTS comment TEXT NOT NULL DEFAULT ''
@@ -161,9 +162,6 @@ AS $$
 DECLARE
   me UUID := premis_begin_write(p_year);
 BEGIN
-  IF me = p_candidate THEN
-    RAISE EXCEPTION 'No et pots votar a tu mateix';
-  END IF;
   IF NOT EXISTS (SELECT 1 FROM premis_questions
                  WHERE year = p_year AND id = p_question AND kind = 'person') THEN
     RAISE EXCEPTION 'Pregunta no vàlida';

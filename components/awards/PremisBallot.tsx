@@ -139,28 +139,26 @@ export function PremisBallot({
                 {q.kind === "person" ? (
                   <>
                     <div role="group" aria-labelledby={`premis-${q.id}-title`} className="flex flex-wrap gap-2">
-                      {candidates
-                        .filter((c) => c.id !== myId)
-                        .map((c) => {
-                          const selected = votes[q.id] === c.id;
-                          return (
-                            <button
-                              key={c.id}
-                              type="button"
-                              aria-pressed={selected}
-                              onClick={() => !selected && vote(q.id, c.id)}
-                              className={cn(
-                                "inline-flex min-h-11 items-center gap-1.5 rounded-medieval border-2 px-3 font-garamond text-base transition-colors",
-                                selected
-                                  ? "border-medieval-burgundy bg-medieval-burgundy font-bold text-parchment"
-                                  : "border-medieval-brown/40 bg-parchment-light text-medieval-dark hover:border-medieval-brown"
-                              )}
-                            >
-                              {selected && <Check size={16} aria-hidden />}
-                              {premisName(c.name)}
-                            </button>
-                          );
-                        })}
+                      {candidates.map((c) => {
+                        const selected = votes[q.id] === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => !selected && vote(q.id, c.id)}
+                            className={cn(
+                              "inline-flex min-h-11 items-center gap-1.5 rounded-medieval border-2 px-3 font-garamond text-base transition-colors",
+                              selected
+                                ? "border-medieval-burgundy bg-medieval-burgundy font-bold text-parchment"
+                                : "border-medieval-brown/40 bg-parchment-light text-medieval-dark hover:border-medieval-brown"
+                            )}
+                          >
+                            {selected && <Check size={16} aria-hidden />}
+                            {premisName(c.name)}
+                          </button>
+                        );
+                      })}
                     </div>
                     {votes[q.id] && (
                       <VoteComment
