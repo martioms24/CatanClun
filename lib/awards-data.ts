@@ -257,7 +257,7 @@ const awards2026: AwardsYearData = {
 };
 
 export const AVAILABLE_YEARS = [2024, 2025, 2026] as const;
-export const DEFAULT_YEAR = 2025;
+export const DEFAULT_YEAR = 2026;
 
 /**
  * Maps player.name (DB) → names used in awards voting data.

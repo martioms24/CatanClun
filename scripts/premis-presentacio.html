@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premis Catán Clun</title>
+<style>
+/*FONTS*/
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: #F5E6C8; color: #2C1810; font: 400 clamp(20px, 2.6vmin, 40px)/1.35 "EB Garamond", Georgia, serif; }
+#slide { height: 100%; padding: 5vmin 6vmin 11vmin; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.2vmin; text-align: center; cursor: pointer; }
+#slide.dark { background: #2E4A6B; color: #FAF3E0; }
+#slide.section { background: #722F37; color: #FAF3E0; }
+h1, h2, .winner, .votes, .roll { font-family: Cinzel, Georgia, serif; font-weight: 800; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: 13vmin; }
+h2 { font-size: 6.4vmin; max-width: 24ch; }
+.small h2 { font-size: 4vmin; max-width: 44ch; color: #722F37; }
+.logo { width: min(60vmin, 70vw); height: 20vmin; object-fit: cover; }
+.emoji { font-size: 14vmin; line-height: 1.1; }
+.small .emoji { font-size: 6vmin; }
+.roll { font-size: 9vmin; min-height: 11vmin; color: #5C3317; }
+.winner { font-size: 11vmin; color: #722F37; animation: pop .6s cubic-bezier(.2, 1.4, .4, 1); }
+.winner.many { font-size: 7vmin; }
+.tie { font-size: 3.4vmin; }
+.bars { width: min(100%, 110vmin); display: grid; gap: 1.4vmin; }
+.bar { display: grid; grid-template-columns: 34vmin 1fr; gap: 2vmin; align-items: center; font-size: 3.2vmin; }
+.bar > span { text-align: right; }
+.bar .fill { min-width: 7vmin; padding: .7vmin 1.6vmin; border-radius: 1vmin; color: #fff; text-align: right; }
+.votes { font-size: 3vmin; }
+.answer { min-height: 0; max-width: 130vmin; display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
+.answer img, .answer video { min-height: 0; max-width: 100%; max-height: 54vh; border-radius: 1vmin; background: #2C1810; }
+.answer p, .answer li { font-size: 4.2vmin; white-space: pre-line; overflow-wrap: anywhere; }
+.answer.long p, .answer.long li { font-size: 2.9vmin; }
+.answer ul { list-style: none; display: grid; gap: 1.2vmin; overflow-y: auto; }
+li .author { display: block; font-size: 2.6vmin; }
+.whatsapp { padding: 2vmin 4vmin; border-radius: 1vmin; background: #2D5A27; color: #fff; }
+.author { font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 3.4vmin; color: #722F37; }
+nav { position: fixed; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; background: #5C3317; color: #FAF3E0; }
+button { min-height: 44px; padding: 0 20px; border: 2px solid #D4AF37; border-radius: 6px; background: transparent; color: #FAF3E0; font: 600 18px Cinzel, Georgia, serif; cursor: pointer; }
+button:hover { background: #2C1810; }
+button:focus-visible { outline: 3px solid #FAF3E0; outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+#count { font-size: 18px; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 600px) { #count { display: none; } .bar { grid-template-columns: 38vw 1fr; } }
+@media (prefers-reduced-motion: reduce) { .winner { animation: none; } }
+</style>
+</head>
+<body>
+<main id="slide" aria-live="polite"></main>
+<nav>
+  <button id="prev" type="button">Enrere</button>
+  <span id="count"></span>
+  <button id="next" type="button">Següent</button>
+</nav>
+<script>
+const deck = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("%DATA%"), (c) => c.charCodeAt(0))));
+const LOGO = "%LOGO%";
+const slideEl = document.getElementById("slide");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+
+// Sempre amb textContent: les respostes les escriu la gent.
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const slides = [{ type: "title" }];
+for (const section of deck.sections) {
+  const questions = section.questions.filter((q) => q.votes.length || q.answers.length);
+  if (!questions.length) continue;
+  slides.push({ type: "section", title: section.title });
+  for (const q of questions) {
+    slides.push({ type: "question", q });
+    if (q.kind === "person") {
+      slides.push({ type: "winner", q });
+      if (q.comments.length) slides.push({ type: "comments", q });
+    } else for (const answer of q.answers) slides.push({ type: "answer", q, answer });
+  }
+}
+slides.push({ type: "end" });
+
+let index = 0;
+let timers = [];
+let rolling = false;
+
+const draw = {
+  title() {
+    const logo = el("img", "logo");
+    logo.src = LOGO;
+    logo.alt = "Catan Clun";
+    slideEl.append(logo, el("h1", "", "Premis " + deck.year));
+    if (deck.demo) slideEl.append(el("p", "", "Prova amb resultats inventats"));
+    return "dark";
+  },
+  section: (s) => (slideEl.append(el("h1", "", s.title)), "section"),
+  question: (s) => (slideEl.append(el("div", "emoji", s.q.emoji), el("h2", "", s.q.title)), ""),
+  winner({ q }) {
+    slideEl.append(el("div", "emoji", q.emoji), el("h2", "", q.title));
+    slideEl.append(el("p", "winner" + (q.winners.length > 1 ? " many" : ""), new Intl.ListFormat("ca").format(q.winners)));
+    if (q.winners.length > 1) slideEl.append(el("p", "tie", "Empat"));
+    const bars = el("div", "bars");
+    const max = q.votes[0].votes;
+    for (const v of q.votes) {
+      const bar = el("div", "bar");
+      const fill = el("div", "fill votes", String(v.votes));
+      fill.style.width = (v.votes / max) * 100 + "%";
+      fill.style.background = v.color;
+      const track = el("div");
+      track.append(fill);
+      bar.append(el("span", "", v.name), track);
+      bars.append(bar);
+    }
+    slideEl.append(bars);
+    return "small";
+  },
+  // Els comentaris són anònims: només diuen a qui van dirigits.
+  comments({ q }) {
+    slideEl.append(el("h2", "", q.emoji + " " + q.title));
+    const length = q.comments.map((c) => c.body).join("").length;
+    const box = el("div", "answer" + (length > 160 || q.comments.length > 3 ? " long" : ""));
+    const list = el("ul");
+    for (const c of q.comments) {
+      const item = el("li", "", c.body);
+      item.append(el("span", "author", c.name));
+      list.append(item);
+    }
+    box.append(list);
+    slideEl.append(box);
+    return "small";
+  },
+  answer({ q, answer }) {
+    slideEl.append(el("h2", "", q.emoji + " " + q.title));
+    const length = answer.texts.join("").length;
+    const box = el("div", "answer" + (length > 160 || answer.texts.length > 5 || answer.file ? " long" : ""));
+    if (answer.file) {
+      const media = el(q.kind === "video" ? "video" : "img");
+      media.src = answer.file;
+      if (q.kind === "video") {
+        media.controls = true;
+        media.addEventListener("click", (e) => e.stopPropagation());
+      } else media.alt = "";
+      box.append(media);
+    }
+    if (answer.byWhatsapp) box.append(el("p", "whatsapp", q.kind === "video" ? "El vídeo el té el Martí al WhatsApp" : "La foto la té el Martí al WhatsApp"));
+    if (answer.texts.length > 1) {
+      const list = el("ul");
+      for (const t of answer.texts) list.append(el("li", "", t));
+      box.append(list);
+    } else if (answer.texts.length) box.append(el("p", "", answer.texts[0]));
+    slideEl.append(box, el("p", "author", answer.author));
+    return "small";
+  },
+  end: () => (slideEl.append(el("h1", "", "Fins l'any que ve!")), "dark"),
+};
+
+function stop() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  rolling = false;
+}
+
+function show() {
+  stop();
+  slideEl.replaceChildren();
+  slideEl.className = draw[slides[index].type](slides[index]);
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === slides.length - 1;
+  nextBtn.textContent = slides[index + 1]?.type === "winner" ? "Revela" : "Següent";
+  document.getElementById("count").textContent = index + 1 + " / " + slides.length;
+}
+
+function next() {
+  if (index === slides.length - 1) return;
+  if (rolling) { index++; show(); return; }
+  const upcoming = slides[index + 1];
+  if (upcoming.type !== "winner") { index++; show(); return; }
+
+  // Roden tots els noms del Clun, no només els votats: així no es donen pistes.
+  const names = [...new Set(deck.sections.flatMap((s) => s.questions).flatMap((q) => q.votes.map((v) => v.name)))].sort();
+  const roll = el("p", "roll");
+  slideEl.append(roll);
+  rolling = true;
+  let elapsed = 0;
+  for (let i = 0; i < 20; i++) {
+    timers.push(setTimeout(() => (roll.textContent = names[(i * 3) % names.length]), elapsed));
+    elapsed += 60 + Math.pow(i / 20, 2.4) * 420;
+  }
+  timers.push(setTimeout(() => { index++; show(); }, elapsed));
+}
+
+function prev() {
+  if (rolling) return show();
+  if (index > 0) { index--; show(); }
+}
+
+slideEl.addEventListener("click", next);
+nextBtn.addEventListener("click", next);
+prevBtn.addEventListener("click", prev);
+document.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  if (["ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !["BUTTON", "VIDEO"].includes(e.target.tagName))) {
+    e.preventDefault();
+    next();
+  } else if (["ArrowLeft", "PageUp"].includes(e.key)) {
+    e.preventDefault();
+    prev();
+  } else if (e.key === "f") document.documentElement.requestFullscreen?.();
+});
+show();
+</script>
+</body>
+</html>

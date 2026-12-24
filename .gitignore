@@ -36,3 +36,6 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# presentació dels premis: porta els guanyadors a dins
+/premis-*/presentacio*/
