@@ -383,6 +383,9 @@ CREATE POLICY "premis: esborrar" ON storage.objects FOR DELETE TO authenticated
 
 INSERT INTO premis_editions (year) VALUES (2026) ON CONFLICT DO NOTHING;
 
+-- Pregunta retirada amb la votació ja oberta.
+DELETE FROM premis_questions WHERE year = 2026 AND id = 'pla';
+
 INSERT INTO premis_questions (year, position, id, section, kind, emoji, title) VALUES
   (2026,  1, 'correa',       'any',       'person', '🐕', 'Qui ha sigut el més correa de l''any?'),
   (2026,  2, 'pajero',       'any',       'person', '🫣', 'Qui ha sigut el més pajero de l''any?'),
@@ -407,12 +410,11 @@ INSERT INTO premis_questions (year, position, id, section, kind, emoji, title) V
   (2026, 21, 'foto',         'millor',    'photo',  '📸', 'Quina és la millor foto de l''any i per què?'),
   (2026, 22, 'video',        'millor',    'video',  '🎥', 'Quin és el millor vídeo de l''any i per què?'),
   (2026, 23, 'broma',        'millor',    'text',   '🤡', 'Quina ha sigut la millor broma de l''any?'),
-  (2026, 24, 'pla',          'millor',    'text',   '🏆', 'Quin ha sigut el millor pla que hem fet aquest any?'),
-  (2026, 25, 'cagada',       'millor',    'text',   '💩', 'Quina ha sigut la cagada de l''any?'),
-  (2026, 26, 'excusa',       'millor',    'text',   '🙄', 'Quina ha sigut la pitjor excusa de l''any?'),
-  (2026, 27, 'prediccions',  'futur',     'list',   '🔮', 'Quines són les teves prediccions per al grup el 2027?'),
-  (2026, 28, 'viatges',      'futur',     'list',   '✈️', 'Quins viatges hem de fer el 2027?'),
-  (2026, 29, 'plans',        'futur',     'list',   '📋', 'Quins plans hem de fer el 2027?')
+  (2026, 24, 'cagada',       'millor',    'text',   '💩', 'Quina ha sigut la cagada de l''any?'),
+  (2026, 25, 'excusa',       'millor',    'text',   '🙄', 'Quina ha sigut la pitjor excusa de l''any?'),
+  (2026, 26, 'prediccions',  'futur',     'list',   '🔮', 'Quines són les teves prediccions per al grup el 2027?'),
+  (2026, 27, 'viatges',      'futur',     'list',   '✈️', 'Quin vols que sigui el destí del viatge Catán Clun 2027?'),
+  (2026, 28, 'plans',        'futur',     'list',   '📋', 'Quins plans hem de fer el 2027?')
 ON CONFLICT (year, id) DO UPDATE
   SET position = EXCLUDED.position, section = EXCLUDED.section, kind = EXCLUDED.kind,
       emoji = EXCLUDED.emoji, title = EXCLUDED.title;
